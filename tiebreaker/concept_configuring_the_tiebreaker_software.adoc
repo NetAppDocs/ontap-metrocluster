@@ -260,13 +260,13 @@ NetApp MetroCluster Tiebreaker :> security ssl show -vserver ClusterA
 NetApp MetroCluster Tiebreaker :> security certificate show -vserver ClusterA  -common-name ClusterA  -ca ClusterA  -serial 174AB0DEC789FFE1 -type server -instance
 ----
 
-. (Optional) Run the following command on the host and confirm it matches the certificate you found:
+. Run the following command on the host and confirm it matches the certificate you found:
 +
 .Example
 [%collapsible]
 ====
 ----
-# openssl s_client -connect <cluster-mgmt-ip>:443 -showcerts
+# openssl s_client -showcerts -connect <cluster_ip>:443
 
 [root@scs001389342 ~]# openssl s_client -showcerts -connect 172.29.170.44:443
 
@@ -493,4 +493,4 @@ NetApp MetroCluster Tiebreaker :> monitor show -status
 
 link:task_configure_snmp_setts_for_tiebreaker_software.html[Configure SNMP settings for MetroCluster Tiebreaker software]
 
-// ONTAPDOC-4493, 2026-DEC-04, added import certificates section
+// ONTAPDOC-4493, ONTAPDOC-4502, 2026-DEC-04,07, added import certificates section
