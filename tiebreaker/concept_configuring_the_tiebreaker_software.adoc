@@ -235,7 +235,7 @@ Failed to trigger Switchover Simulation. Please check Metrocluster Tiebreaker lo
 [%collapsible]
 ====
 ----
-NetApp MetroCluster Tiebreaker :> security ssl show -vserver ClusterA
+ClusterA::> security ssl show -vserver ClusterA
 
                                          Vserver: ClusterA
 
@@ -252,13 +252,15 @@ NetApp MetroCluster Tiebreaker :> security ssl show -vserver ClusterA
 ----
 ====
 
-. Export the exact certificate details, displayed in Step 2:
+. Verify the certificate identified in step 2 using the following command:
 +
 `security certificate show -vserver <vserver_name>  -common-name <common_name>  -ca <ca>  -serial <serial> -type server -instance`
 +
 ----
-NetApp MetroCluster Tiebreaker :> security certificate show -vserver ClusterA  -common-name ClusterA  -ca ClusterA  -serial 174AB0DEC789FFE1 -type server -instance
+ClusterA::> security certificate show -vserver ClusterA  -common-name ClusterA  -ca ClusterA  -serial 174AB0DEC789FFE1 -type server -instance
 ----
++
+Copy the complete PEM certificate block from the output, including the `-----BEGIN CERTIFICATE-----` and `-----END CERTIFICATE-----` lines, into a file on the Tiebreaker host for the subsequent import:
 
 . Run the following command on the host and confirm it matches the certificate you found:
 +
