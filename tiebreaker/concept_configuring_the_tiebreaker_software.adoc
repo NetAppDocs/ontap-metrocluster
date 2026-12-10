@@ -235,15 +235,15 @@ Failed to trigger Switchover Simulation. Please check Metrocluster Tiebreaker lo
 [%collapsible]
 ====
 ----
-ClusterA::> security ssl show -vserver ClusterA
+Cluster_A::> security ssl show -vserver Cluster_A
 
-                                         Vserver: ClusterA
+                                         Vserver: Cluster_A
 
-                   Server Certificate Issuing CA: ClusterA
+                   Server Certificate Issuing CA: Cluster_A
 
                 Server Certificate Serial Number: 174AB0DEC789FFE1
 
-                  Server Certificate Common Name: ClusterA
+                  Server Certificate Common Name: Cluster_A
 
                SSL Server Authentication Enabled: true
 
@@ -257,7 +257,7 @@ ClusterA::> security ssl show -vserver ClusterA
 `security certificate show -vserver <vserver_name>  -common-name <common_name>  -ca <ca>  -serial <serial> -type server -instance`
 +
 ----
-ClusterA::> security certificate show -vserver ClusterA  -common-name ClusterA  -ca ClusterA  -serial 174AB0DEC789FFE1 -type server -instance
+Cluster_A::> security certificate show -vserver Cluster_A  -common-name Cluster_A  -ca Cluster_A  -serial 174AB0DEC789FFE1 -type server -instance
 ----
 +
 Copy the complete PEM certificate block from the output, including the `-----BEGIN CERTIFICATE-----` and `-----END CERTIFICATE-----` lines, into a file on the Tiebreaker host for the subsequent import:
@@ -270,7 +270,7 @@ Copy the complete PEM certificate block from the output, including the `-----BEG
 ----
 # openssl s_client -showcerts -connect <cluster_ip>:443
 
-[root@scs001389342 ~]# openssl s_client -showcerts -connect 172.29.170.44:443
+[root@mcctb ~]# openssl s_client -showcerts -connect 10.234.168.79:443
 
 CONNECTED(00000003)
 
