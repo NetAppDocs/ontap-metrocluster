@@ -2383,6 +2383,11 @@ The authentication and privacy protocols on the switches and on the ONTAP system
 *** SHA-256
 
 
+* A MetroCluster FC configuration always has four switches, two at each site. You must configure SNMPv3 on all four switches across both sites.
+* SNMPv3 user configuration in ONTAP doesn't replicate between the clusters. Complete the ONTAP steps (steps 1 through 4) on both MetroCluster clusters, creating a user for each of the four switches on each cluster.
+* If FIPS mode is enabled, you can't use `none` as the authentication or privacy protocol for SNMP users. The `none` option doesn't appear in the protocol prompts or in the command output.
+* ONTAP doesn't use the EngineID for switch health monitoring.
+
 [CAUTION]
 ====
 * In Fabric OS 10.x and later, Brocade supports only SHA-512 for SNMP authentication. 
@@ -2401,7 +2406,7 @@ Controller_A_1::> security login create -user-or-group-name snmpv3user -applicat
 
 . Respond to the following prompts as required at your site:
 +
-NOTE: For EngineID, press *ENTER* to assign the default value.
+NOTE: ONTAP doesn't use the EngineID. For EngineID, press *ENTER* to assign the default value.
 +
 The following output is for example purporses only, you should choose the settings that are supported in your environment. 
 +
@@ -2455,11 +2460,17 @@ node_A_1 SVM 4 snmpv3user     snmp        usm                   10.10.10.13
 4 entries were displayed.
 ----
 
-. Configure SNMPv3 on the switches from the switch prompt:
+. Configure SNMPv3 on each of the four switches from the switch prompt:
 +
 [role="tabbed-block"]
 ====
-.Brocade switches (FOS 9.x)
+.Brocade switches (FOS 9.2 and later)
+--
+`snmpconfig --add snmpv3 -index <index> -user <user_name> -groupname <rw/ro> -auth_proto <auth_protocol> -priv_proto <priv_protocol>`
+
+Beginning with FOS 9.2, you don't specify the authentication and privacy passwords in the command. The switch prompts you to enter them.
+--
+.Brocade switches (FOS 9.0 and 9.1)
 --
 `snmpconfig --add snmpv3 -index <index> -user <user_name> -groupname <rw/ro> -auth_proto <auth_protocol> -auth_passwd <auth_password> -priv_proto <priv_protocol> -priv_passwd <priv_password>`
 --
@@ -2561,7 +2572,7 @@ controller_A_1::> storage switch add -address 10.10.10.10
 +
 `storage switch show`
 +
-It might take up to 15 minutes to reflect all data due to the 15-minute polling interval.
+NOTE: It might take up to 15 minutes to reflect all data due to the 15-minute polling interval. Until the first poll completes, it is normal for the switch status to show `unknown`. To refresh the switch information manually instead of waiting for the next poll, enter advanced privilege mode and run `storage switch refresh`. If you are running ONTAP 9.8 or later, run `system switch fibre-channel refresh` instead. 
 +
 The following example shows the command given to verify that the MetroCluster FC switches are configured:
 +
@@ -2888,6 +2899,7 @@ You can provide additional protection for the cluster configuration backup files
 +
 The https://docs.netapp.com/ontap-9/topic/com.netapp.doc.dot-cm-sag/home.html[Cluster Management with the CLI] contains additional information under the section _Managing configuration backups_.
 
+// 2026 Dec 10, ONTAPDOC-3846
 // 2026 July 02, ONTAPDOC-3961, ONTAPDOC-3963
 // 2025 Aug 21, ONTAPDOC-2573
 // 2024 Dec 16, ONTAPDOC-2525

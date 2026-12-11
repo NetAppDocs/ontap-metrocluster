@@ -227,6 +227,77 @@ The command returns the following output if you need to import certificates to t
 Failed to trigger Switchover Simulation. Please check Metrocluster Tiebreaker logs for further information or contact NetApp support.
 ----
 
+. Display the SSL certificate details:
++
+`security ssl show -vserver <vserver_name>`	
++
+.Example
+[%collapsible]
+====
+----
+Cluster_A::> security ssl show -vserver Cluster_A
+
+                                         Vserver: Cluster_A
+
+                   Server Certificate Issuing CA: Cluster_A
+
+                Server Certificate Serial Number: 174AB0DEC789FFE1
+
+                  Server Certificate Common Name: Cluster_A
+
+               SSL Server Authentication Enabled: true
+
+               SSL Client Authentication Enabled: true
+
+----
+====
+
+. Verify the certificate identified in step 2 using the following command:
++
+`security certificate show -vserver <vserver_name>  -common-name <common_name>  -ca <ca>  -serial <serial> -type server -instance`
++
+----
+Cluster_A::> security certificate show -vserver Cluster_A  -common-name Cluster_A  -ca Cluster_A  -serial 174AB0DEC789FFE1 -type server -instance
+----
++
+Copy the complete PEM certificate block from the output, including the `-----BEGIN CERTIFICATE-----` and `-----END CERTIFICATE-----` lines, into a file on the Tiebreaker host for the subsequent import:
+
+. Run the following command on the host and confirm it matches the certificate you found:
++
+.Example
+[%collapsible]
+====
+----
+# openssl s_client -showcerts -connect <cluster_ip>:443
+
+[root@mcctb ~]# openssl s_client -showcerts -connect 192.0.2.79:443
+
+CONNECTED(00000003)
+
+depth=0 CN = sti211-vsim-sr011e1f_siteA, C = US
+
+verify error:num=18:self signed certificate
+
+verify return:1
+
+depth=0 CN = sti211-vsim-sr011e1f_siteA, C = US
+
+verify return:1
+
+---
+
+Certificate chain
+
+ 0 s:/CN=sti211-vsim-sr011e1f_siteA/C=US
+
+   i:/CN=sti211-vsim-sr011e1f_siteA/C=US
+
+-----BEGIN CERTIFICATE-----
+...
+...
+----
+====
+
 . Run the following command for each certificate you need to import (SSL server, intermediate, or root).
 +
 `/opt/netapp/java/bin/keytool -import -trustcacerts -file <certificate_file_name> -keystore "/opt/netapp/java/lib/security/cacerts" -alias <certificate>`
@@ -423,3 +494,5 @@ NetApp MetroCluster Tiebreaker :> monitor show -status
 .What's next?
 
 link:task_configure_snmp_setts_for_tiebreaker_software.html[Configure SNMP settings for MetroCluster Tiebreaker software]
+
+// ONTAPDOC-4493, ONTAPDOC-4502, 2026-DEC-04,07, added import certificates section
